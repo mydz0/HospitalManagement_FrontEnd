@@ -45,7 +45,7 @@ fun ListNursesScreen(
     modifier: Modifier = Modifier
 ) {
     // mutableState modificado con un click: id del enfermero desplegado
-    var seleccionado by remember { mutableStateOf<Int?>(null) }
+    var seleccionado by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
@@ -91,9 +91,9 @@ fun ListNursesScreen(
             items(listaEnfermeros) { enfermero ->
                 EnfermeroItem(
                     enfermero = enfermero,
-                    expandido = seleccionado == enfermero.id,
+                    expandido = seleccionado == enfermero.user,
                     onClick = {
-                        seleccionado = if (seleccionado == enfermero.id) null else enfermero.id
+                        seleccionado = if (seleccionado == enfermero.user) null else enfermero.user
                     }
                 )
             }
@@ -147,7 +147,7 @@ fun EnfermeroItem(
                     color = colorResource(R.color.enf_title)
                 )
                 Text(
-                    text = enfermero.specialty,
+                    text = enfermero.user,
                     fontSize = 14.sp,
                     color = colorResource(R.color.enf_subtitle)
                 )
@@ -157,15 +157,7 @@ fun EnfermeroItem(
         if (expandido) {
             Spacer(Modifier.height(12.dp))
             Text(
-                text = stringResource(R.string.listar_etiqueta_id, enfermero.id.toString()),
-                color = colorResource(R.color.enf_title)
-            )
-            Text(
-                text = stringResource(R.string.listar_etiqueta_turno, enfermero.shift),
-                color = colorResource(R.color.enf_title)
-            )
-            Text(
-                text = stringResource(R.string.listar_etiqueta_telefono, enfermero.phone),
+                text = stringResource(R.string.listar_etiqueta_id, enfermero.user),
                 color = colorResource(R.color.enf_title)
             )
         }

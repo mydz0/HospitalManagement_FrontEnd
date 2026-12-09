@@ -139,7 +139,7 @@ fun SearchScreen(
                 } else if (porId) {
 
                     //por id solo puede salir uno
-                    resultados = listaEnfermeros.filter { it.id.toString() == texto.trim() }
+                    resultados = listaEnfermeros.filter { it.user.equals(texto.trim(), ignoreCase = true) }
 
                 } else {
 
@@ -194,8 +194,6 @@ fun SearchScreen(
                     Column {
 
                         Text(text = enfermero.name, fontWeight = FontWeight.Bold, color = colorTexto)
-
-                        Text(text = stringResource(id = R.string.nurse_id_text, enfermero.id), color = colorTexto)
 
                         Text(text = stringResource(id = R.string.nurse_user_text, enfermero.user), color = colorTexto)
 
