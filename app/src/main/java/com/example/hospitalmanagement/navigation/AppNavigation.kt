@@ -27,9 +27,9 @@ object Rutas {
 fun AppNavigation() {
     val navController = rememberNavController()
 
-    //id del enfermero que ha hecho login (null = nadie)
-    var idLogueado by rememberSaveable { mutableStateOf<Int?>(null) }
-    val enfermeroLogueado = listaEnfermeros.find { it.id == idLogueado }
+    //user del enfermero que ha hecho login (null = nadie)
+    var idLogueado by rememberSaveable { mutableStateOf<String?>(null) }
+    val enfermeroLogueado = listaEnfermeros.find { it.user == idLogueado }
 
     //volver siempre a la Home
     val volverHome: () -> Unit = { navController.popBackStack(Rutas.HOME, inclusive = false) }
@@ -55,7 +55,7 @@ fun AppNavigation() {
             LoginScreen(
                 onNavigateBack = volverHome,
                 onLoginSuccess = { enfermero ->
-                    idLogueado = enfermero.id
+                    idLogueado = enfermero.user
                     volverHome()
                 }
             )

@@ -38,8 +38,6 @@
     <string name="listar_desc_logo">Logo de enfermería</string>
     <string name="listar_desc_enfermero">Icono de enfermero</string>
     <string name="listar_etiqueta_id">ID: %1$s</string>
-    <string name="listar_etiqueta_turno">Turno: %1$s</string>
-    <string name="listar_etiqueta_telefono">Teléfono: %1$s</string>
 
     <!-- Pantalla Buscar enfermero -->
     <string name="search_title">Buscar Enfermero</string>
@@ -51,6 +49,5 @@
     <string name="search_empty_field">Escribe algo para buscar</string>
     <string name="search_no_results">No se ha encontrado ningún enfermero</string>
     <string name="nurse_icon_desc">Icono de enfermero</string>
-    <string name="nurse_id_text">ID: %1$d</string>
     <string name="nurse_user_text">Usuario: %1$s</string>
 </resources>
