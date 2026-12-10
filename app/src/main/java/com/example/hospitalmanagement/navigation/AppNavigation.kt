@@ -13,6 +13,7 @@ import com.example.hospitalmanagement.ui.HomeScreen
 import com.example.hospitalmanagement.ui.ListNursesScreen
 import com.example.hospitalmanagement.ui.LoginScreen
 import com.example.hospitalmanagement.ui.SearchScreen
+import com.example.hospitalmanagement.ui.RegisterScreen
 
 //las rutas de cada pantalla
 object Rutas {
@@ -20,6 +21,7 @@ object Rutas {
     const val LOGIN = "login"
     const val LISTAR = "listar"
     const val BUSCAR = "buscar"
+    const val REGISTER = "register"
 }
 
 //Home <-> Login, Home <-> Listar, Home <-> Buscar
@@ -57,7 +59,11 @@ fun AppNavigation() {
                 onLoginSuccess = { enfermero ->
                     idLogueado = enfermero.user
                     volverHome()
+                },
+                onNavigateRegister = {
+                    navController.navigate(Rutas.REGISTER)
                 }
+
             )
         }
 
@@ -67,6 +73,16 @@ fun AppNavigation() {
 
         composable(Rutas.BUSCAR) {
             SearchScreen(onNavigateBack = volverHome)
+        }
+        composable(Rutas.REGISTER) {
+            RegisterScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onRegister = { enfermero ->
+                    // Aquí conectaremos el registro con el Back-End.
+                }
+            )
         }
     }
 }
