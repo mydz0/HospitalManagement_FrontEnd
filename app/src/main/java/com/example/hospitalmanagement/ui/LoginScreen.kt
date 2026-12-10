@@ -22,8 +22,8 @@ import com.example.hospitalmanagement.model.Nurse
 @Composable
 fun LoginScreen(
     onNavigateBack: () -> Unit = {},
-    //se llama cuando el login es correcto (los datos estan en data/MockData.kt)
-    onLoginSuccess: (Nurse) -> Unit = {}
+    onLoginSuccess: (Nurse) -> Unit = {},
+    onNavigateRegister: () -> Unit = {}
 ) {
     var identificador by remember { mutableStateOf("") } // Puede ser ID o nombre
     var password by remember { mutableStateOf("") }
@@ -123,6 +123,15 @@ fun LoginScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+        TextButton(
+            onClick = onNavigateRegister,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "¿No tienes cuenta? Regístrate",
+                color = colorPrincipal
+            )
+        }
 
         TextButton(
             onClick = onNavigateBack,
