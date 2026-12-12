@@ -1,59 +1,51 @@
 package com.example.hospitalmanagement.viewmodel
 
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hospitalmanagement.model.Nurse
 import com.example.hospitalmanagement.network.NurseApiService
 import com.example.hospitalmanagement.network.RetrofitClient
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+//el ViewModel gestiona las peticiones y actualiza nurseUiState con la respuesta
 //guarda los datos de la app en un solo sitio para todas las pantallas
-//los metodos estan vacios: la logica se hace en sus issues
 class NurseViewModel(
-    //la api del backend (se puede cambiar por una falsa para pruebas)
+    //la api del backend (se crea una sola vez en RetrofitClient)
     private val api: NurseApiService = RetrofitClient.api
 ) : ViewModel() {
 
-    //lista de enfermeros
-    private val _nurses = MutableStateFlow<List<Nurse>>(emptyList())
-    val nurses: StateFlow<List<Nurse>> = _nurses.asStateFlow()
+    //estado de la peticion de la lista de enfermeros
+    var nurseUiState: NurseUiState by mutableStateOf(NurseUiState.Loading)
+        private set
 
     //enfermero que ha hecho login (null = nadie)
-    private val _loggedNurse = MutableStateFlow<Nurse?>(null)
-    val loggedNurse: StateFlow<Nurse?> = _loggedNurse.asStateFlow()
+    var loggedNurse: Nurse? by mutableStateOf(null)
+        private set
+
+    //texto del ultimo error (para la pantalla de prueba)
+    var lastError: String? by mutableStateOf(null)
+        private set
 
     //resultados de la busqueda
-    private val _searchResults = MutableStateFlow<List<Nurse>>(emptyList())
-    val searchResults: StateFlow<List<Nurse>> = _searchResults.asStateFlow()
+    var searchResults: List<Nurse> by mutableStateOf(emptyList())
+        private set
 
-    //true mientras se espera al backend (para enseñar un cargando)
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
-
-    //mensaje de error para las pantallas (null = sin error)
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
-
-    //GET /nurse/index -> #17 / #20
+    //GET /nurse/index -> leer todos los enfermeros
     fun getAllNurses() {
         viewModelScope.launch {
-            _isLoading.value = true
-            _errorMessage.value = null
+            nurseUiState = NurseUiState.Loading
             try {
                 val response = api.getAll()
-                if (response.isSuccessful) {
-                    _nurses.value = response.body() ?: emptyList()
-                } else {
-                    _errorMessage.value = "Error del servidor: ${response.code()}"
-                }
+                Log.d("NurseViewModel", "RESPONSE ${response.size} enfermeros: $response")
+                nurseUiState = NurseUiState.Success(response)
             } catch (e: Exception) {
-                //sin conexion, backend apagado, url mal...
-                _errorMessage.value = "No se puede conectar con el servidor"
-            } finally {
-                _isLoading.value = false
+                Log.d("NurseViewModel", "RESPONSE ERROR ${e.message}", e)
+                lastError = "${e::class.simpleName}: ${e.message}"
+                nurseUiState = NurseUiState.Error
             }
         }
     }
