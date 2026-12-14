@@ -1,5 +1,6 @@
 package com.example.hospitalmanagement
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        //en android 17 hay q pedir permiso para conectar con el backend del ordenador
+        if (Build.VERSION.SDK_INT >= 37) {
+
+            requestPermissions(arrayOf("android.permission.ACCESS_LOCAL_NETWORK"), 1)
+
+        }
+
         setContent {
             HospitalManagementTheme {
                 if (PROBAR_RETROFIT) {
