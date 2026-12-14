@@ -48,6 +48,8 @@
     <string name="search_button">Buscar</string>
     <string name="search_empty_field">Escribe algo para buscar</string>
     <string name="search_no_results">No se ha encontrado ningún enfermero</string>
+    <string name="search_loading">Buscando...</string>
+    <string name="search_error">No se puede conectar con el servidor</string>
     <string name="nurse_icon_desc">Icono de enfermero</string>
     <string name="nurse_user_text">Usuario: %1$s</string>
 </resources>

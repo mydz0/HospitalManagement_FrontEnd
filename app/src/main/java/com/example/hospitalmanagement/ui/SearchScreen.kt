@@ -19,32 +19,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hospitalmanagement.R
 import com.example.hospitalmanagement.model.Nurse
-import com.example.hospitalmanagement.data.listaEnfermeros
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.hospitalmanagement.viewmodel.NurseUiState
+import com.example.hospitalmanagement.viewmodel.NurseViewModel
 
 @Composable
 fun SearchScreen(
     onNavigateBack: () -> Unit = {},
-    textoInicial: String = ""
+    nurseViewModel: NurseViewModel = viewModel()
 ) {
 
     //las variables con mutableStateOf para q la pantalla cambie cuando cambian
     //porId dice si busco por id (true) o por nombre (false)
     var porId by remember { mutableStateOf(true) }
 
-    var texto by remember { mutableStateOf(textoInicial) }
-
-    var resultados by remember { mutableStateOf(listOf<Nurse>()) }
+    var texto by remember { mutableStateOf("") }
 
     var mensaje by remember { mutableStateOf("") }
 
-    //textoInicial lo uso solo en la preview para q salgan los 3 resultados
-    if (textoInicial != "" && resultados.isEmpty()) {
-
-        porId = false
-
-        resultados = listaEnfermeros.filter { it.name.contains(textoInicial, ignoreCase = true) }
-
-    }
+    //los resultados ahora estan en el ViewModel, no en la pantalla
+    val estadoBusqueda = nurseViewModel.searchUiState
 
     //los colores de colors.xml
     val colorPrincipal = colorResource(id = R.color.medical_primary)
@@ -60,7 +54,6 @@ fun SearchScreen(
     //los textos de strings.xml q uso en el click
     val textoVacio = stringResource(id = R.string.search_empty_field)
 
-    val textoNoEncontrado = stringResource(id = R.string.search_no_results)
 
     Column(
         modifier = Modifier
@@ -111,8 +104,8 @@ fun SearchScreen(
         TextButton(onClick = {
             porId = !porId
             texto = ""
-            resultados = listOf()
             mensaje = ""
+            nurseViewModel.clearSearch()
         }) {
 
             if (porId) {
@@ -125,7 +118,7 @@ fun SearchScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        //el click q cambia los mutableState de resultados y mensaje
+        //el click llama al ViewModel y el ViewModel pide los datos al backend
         Button(
             onClick = {
 
@@ -133,22 +126,19 @@ fun SearchScreen(
 
                 if (texto.isBlank()) {
 
-                    resultados = listOf()
+                    nurseViewModel.clearSearch()
                     mensaje = textoVacio
 
                 } else if (porId) {
 
-                    //por id solo puede salir uno
-                    resultados = listaEnfermeros.filter { it.user.equals(texto.trim(), ignoreCase = true) }
+                    //GET /nurse/{id}
+                    nurseViewModel.findByUser(texto)
 
                 } else {
 
-                    resultados = listaEnfermeros.filter { it.name.contains(texto.trim(), ignoreCase = true) }
+                    //GET /nurse/name/{name}
+                    nurseViewModel.searchByName(texto)
 
-                }
-
-                if (texto.isNotBlank() && resultados.isEmpty()) {
-                    mensaje = textoNoEncontrado
                 }
 
             },
@@ -158,12 +148,52 @@ fun SearchScreen(
             Text(text = stringResource(id = R.string.search_button))
         }
 
-        //el mensaje si no hay nada o el campo esta vacio
+        //el mensaje si el campo esta vacio
         if (mensaje != "") {
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(text = mensaje, color = colorError, fontSize = 14.sp)
+
+        }
+
+        //segun lo q ha contestado el backend pinto una cosa u otra
+        var resultados = emptyList<Nurse>()
+
+        when (estadoBusqueda) {
+
+            is NurseUiState.Loading -> {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(text = stringResource(id = R.string.search_loading), color = colorTexto)
+
+            }
+
+            is NurseUiState.Error -> {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(text = stringResource(id = R.string.search_error), color = colorError, fontSize = 14.sp)
+
+            }
+
+            is NurseUiState.Success -> {
+
+                resultados = estadoBusqueda.nurses
+
+                if (resultados.isEmpty()) {
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(text = stringResource(id = R.string.search_no_results), color = colorError, fontSize = 14.sp)
+
+                }
+
+            }
+
+            //todavia no he buscado nada
+            null -> {}
 
         }
 
@@ -223,11 +253,4 @@ fun SearchScreen(
 @Composable
 fun SearchScreenPreview() {
     SearchScreen()
-}
-
-//como se veria con 3 resultados buscando "Ana"
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun SearchScreen3ResultadosPreview() {
-    SearchScreen(textoInicial = "Ana")
 }

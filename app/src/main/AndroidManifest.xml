@@ -5,6 +5,9 @@
     <!-- para llamar al backend -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- android 17 pide este permiso para conectar con 10.0.2.2 (el backend en el ordenador) -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <application
         android:usesCleartextTraffic="true"
         android:allowBackup="true"
