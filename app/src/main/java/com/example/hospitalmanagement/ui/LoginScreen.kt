@@ -18,9 +18,12 @@ import androidx.compose.ui.unit.sp
 import com.example.hospitalmanagement.R
 import com.example.hospitalmanagement.data.buscarEnfermeroLogin
 import com.example.hospitalmanagement.model.Nurse
+import com.example.hospitalmanagement.viewmodel.NurseViewModel
 
 @Composable
 fun LoginScreen(
+    //agrego el viewmodel para poder usar el POST y guardar la enfermera
+    viewModel: NurseViewModel? = null,
     onNavigateBack: () -> Unit = {},
     onLoginSuccess: (Nurse) -> Unit = {},
     onNavigateRegister: () -> Unit = {}
@@ -39,6 +42,29 @@ fun LoginScreen(
     val textoError = stringResource(id = R.string.error_empty_fields)
     val textoOk = stringResource(id = R.string.login_success_msg)
     val textoIncorrecto = stringResource(id = R.string.login_error_credentials)
+
+    val loggedNurse = viewModel?.loggedNurse
+    val lastError = viewModel?.lastError
+
+    LaunchedEffect(loggedNurse) {
+        if (loggedNurse != null) {
+            hayError = false
+            mensajeEstado = textoOk
+            onLoginSuccess(loggedNurse)
+        }
+    }
+
+    LaunchedEffect(lastError) {
+        if (lastError != null) {
+            hayError = true
+            mensajeEstado = if (lastError.contains("401") || lastError.contains("incorrectos", ignoreCase = true)) {
+                textoIncorrecto
+            } else {
+                lastError
+            }
+        }
+    }
+
 
     Column(
         modifier = Modifier
@@ -111,8 +137,11 @@ fun LoginScreen(
                         mensajeEstado = textoOk
                         onLoginSuccess(encontrado)
                     } else {
-                        hayError = true
-                        mensajeEstado = textoIncorrecto
+                        //tuve que cambiar el hayError true y el mensaje de textoIncorrecto
+                        //porque antes llamaba al Login que no utilizaba el POST
+                        //ahora lanza el post a traves del viewmodel
+                        mensajeEstado = ""
+                        viewModel?.login(limpio, password)
                     }
                 }
             },
