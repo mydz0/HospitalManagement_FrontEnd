@@ -130,19 +130,9 @@ fun LoginScreen(
                     hayError = true
                     mensajeEstado = textoError
                 } else {
-                    val encontrado = buscarEnfermeroLogin(limpio, password)
-
-                    if (encontrado != null) {
-                        hayError = false
-                        mensajeEstado = textoOk
-                        onLoginSuccess(encontrado)
-                    } else {
-                        //tuve que cambiar el hayError true y el mensaje de textoIncorrecto
-                        //porque antes llamaba al Login que no utilizaba el POST
-                        //ahora lanza el post a traves del viewmodel
-                        mensajeEstado = ""
-                        viewModel?.login(limpio, password)
-                    }
+                    hayError = false
+                    mensajeEstado = ""
+                    viewModel?.login(limpio, password)
                 }
             },
             colors = ButtonDefaults.buttonColors(containerColor = colorPrincipal),

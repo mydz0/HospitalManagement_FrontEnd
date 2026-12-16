@@ -31,8 +31,7 @@ fun AppNavigation() {
     val navController = rememberNavController()
 
     val nurseViewModel: NurseViewModel = viewModel()
-    //user del enfermero que ha hecho login (null = nadie)
-    var idLogueado by rememberSaveable { mutableStateOf<String?>(null) }
+
     val enfermeroLogueado = nurseViewModel.loggedNurse
 
     //volver siempre a la Home
@@ -44,7 +43,6 @@ fun AppNavigation() {
             HomeScreen(
                 enfermeroLogueado = enfermeroLogueado?.name,
                 onLogout = {
-                    idLogueado = null
                     nurseViewModel.logout()
                 },
                 onOptionClick = { option ->
@@ -64,7 +62,6 @@ fun AppNavigation() {
 
                 onNavigateBack = volverHome,
                 onLoginSuccess = { enfermero ->
-                    idLogueado = enfermero.user
                     volverHome()
                 },
                 onNavigateRegister = {
