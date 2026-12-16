@@ -82,7 +82,8 @@ class NurseViewModel(
 
     //cerrar sesion -> #22 / #23
     fun logout() {
-        // TODO
+        loggedNurse = null
+        lastError = null
     }
 
     //GET /nurse/name/{name} -> #21
