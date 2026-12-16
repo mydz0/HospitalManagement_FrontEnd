@@ -6,5 +6,6 @@ package com.example.hospitalmanagement.model
 data class Nurse(
     val user: String = "",
     val password: String = "",
-    val name: String = ""
+    val name: String = "",
+    val profileImage: String? = null
 )

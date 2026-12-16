@@ -19,33 +19,48 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import com.example.hospitalmanagement.R
-import com.example.hospitalmanagement.data.listaEnfermeros
 import com.example.hospitalmanagement.model.Nurse
+import com.example.hospitalmanagement.viewmodel.NurseUiState
+import com.example.hospitalmanagement.viewmodel.NurseViewModel
 
 @Composable
 fun ListNursesScreen(
     onNavigateBack: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    nurseViewModel: NurseViewModel = viewModel()
 ) {
     // mutableState modificado con un click: id del enfermero desplegado
     var seleccionado by remember { mutableStateOf<String?>(null) }
+
+    // al entrar en la pantalla pido la lista al backend (GET /nurse/index)
+    LaunchedEffect(Unit) {
+        nurseViewModel.getAllNurses()
+    }
+
+    val estado = nurseViewModel.nurseUiState
 
     Column(
         modifier = modifier
@@ -84,18 +99,73 @@ fun ListNursesScreen(
             modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
         )
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(listaEnfermeros) { enfermero ->
-                EnfermeroItem(
-                    enfermero = enfermero,
-                    expandido = seleccionado == enfermero.user,
-                    onClick = {
-                        seleccionado = if (seleccionado == enfermero.user) null else enfermero.user
+        // segun el estado de la peticion pinto una cosa u otra
+        when (estado) {
+
+            is NurseUiState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = colorResource(R.color.enf_primary))
+                }
+            }
+
+            is NurseUiState.Error -> {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.listar_error),
+                        color = colorResource(R.color.enf_subtitle)
+                    )
+                    TextButton(onClick = { nurseViewModel.getAllNurses() }) {
+                        Text(
+                            text = stringResource(R.string.listar_reintentar),
+                            color = colorResource(R.color.enf_primary),
+                            fontWeight = FontWeight.Medium
+                        )
                     }
-                )
+                }
+            }
+
+            is NurseUiState.Success -> {
+                if (estado.nurses.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.listar_vacio),
+                            color = colorResource(R.color.enf_subtitle)
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // key = user (clave primaria) para que Compose no mezcle las filas
+                        items(estado.nurses, key = { it.user }) { enfermero ->
+                            EnfermeroItem(
+                                enfermero = enfermero,
+                                expandido = seleccionado == enfermero.user,
+                                onClick = {
+                                    seleccionado =
+                                        if (seleccionado == enfermero.user) null else enfermero.user
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -126,18 +196,10 @@ fun EnfermeroItem(
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(colorResource(R.color.enf_white), RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Person,
-                    contentDescription = stringResource(R.string.listar_desc_enfermero),
-                    tint = colorResource(R.color.enf_primary)
-                )
-            }
+            FotoEnfermero(
+                url = enfermero.profileImage,
+                nombre = enfermero.name
+            )
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(
@@ -164,8 +226,49 @@ fun EnfermeroItem(
     }
 }
 
+// foto de perfil: si la enfermera no tiene URL, o la imagen falla al cargar,
+// se queda el icono de persona de siempre
+@Composable
+fun FotoEnfermero(
+    url: String?,
+    nombre: String,
+    modifier: Modifier = Modifier
+) {
+    // si la carga falla lo apunto para pintar el icono (se reinicia si cambia la url)
+    var fallo by remember(url) { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(colorResource(R.color.enf_white)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (url.isNullOrBlank() || fallo) {
+            Icon(
+                imageVector = Icons.Filled.Person,
+                contentDescription = stringResource(R.string.listar_desc_enfermero),
+                tint = colorResource(R.color.enf_primary)
+            )
+        } else {
+            AsyncImage(
+                model = url,
+                contentDescription = stringResource(R.string.listar_desc_foto, nombre),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                onError = { fallo = true }
+            )
+        }
+    }
+}
+
+// la preview ya no puede ser la pantalla entera (usa ViewModel y red), asi que pinto una fila
 @Preview(showBackground = true)
 @Composable
-fun ListNursesScreenPreview() {
-    ListNursesScreen()
+fun EnfermeroItemPreview() {
+    EnfermeroItem(
+        enfermero = Nurse("agarcia", "1234", "Ana García"),
+        expandido = false,
+        onClick = {}
+    )
 }

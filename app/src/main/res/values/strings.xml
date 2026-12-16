@@ -38,6 +38,10 @@
     <string name="listar_desc_logo">Logo de enfermería</string>
     <string name="listar_desc_enfermero">Icono de enfermero</string>
     <string name="listar_etiqueta_id">ID: %1$s</string>
+    <string name="listar_desc_foto">Foto de perfil de %1$s</string>
+    <string name="listar_error">No se puede conectar con el servidor</string>
+    <string name="listar_reintentar">Reintentar</string>
+    <string name="listar_vacio">Todavía no hay enfermeros registrados</string>
 
     <!-- Pantalla Buscar enfermero -->
     <string name="search_title">Buscar Enfermero</string>
