@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.example.hospitalmanagement.data.listaEnfermeros
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -14,6 +14,7 @@ import com.example.hospitalmanagement.ui.ListNursesScreen
 import com.example.hospitalmanagement.ui.LoginScreen
 import com.example.hospitalmanagement.ui.SearchScreen
 import com.example.hospitalmanagement.ui.RegisterScreen
+import com.example.hospitalmanagement.viewmodel.NurseViewModel
 
 //las rutas de cada pantalla
 object Rutas {
@@ -29,9 +30,9 @@ object Rutas {
 fun AppNavigation() {
     val navController = rememberNavController()
 
-    //user del enfermero que ha hecho login (null = nadie)
-    var idLogueado by rememberSaveable { mutableStateOf<String?>(null) }
-    val enfermeroLogueado = listaEnfermeros.find { it.user == idLogueado }
+    val nurseViewModel: NurseViewModel = viewModel()
+
+    val enfermeroLogueado = nurseViewModel.loggedNurse
 
     //volver siempre a la Home
     val volverHome: () -> Unit = { navController.popBackStack(Rutas.HOME, inclusive = false) }
@@ -41,7 +42,9 @@ fun AppNavigation() {
         composable(Rutas.HOME) {
             HomeScreen(
                 enfermeroLogueado = enfermeroLogueado?.name,
-                onLogout = { idLogueado = null },
+                onLogout = {
+                    nurseViewModel.logout()
+                },
                 onOptionClick = { option ->
                     when (option.id) {
                         //solo se puede ir al login si todavia no hay nadie logueado
@@ -55,9 +58,10 @@ fun AppNavigation() {
 
         composable(Rutas.LOGIN) {
             LoginScreen(
+                viewModel = nurseViewModel,
+
                 onNavigateBack = volverHome,
                 onLoginSuccess = { enfermero ->
-                    idLogueado = enfermero.user
                     volverHome()
                 },
                 onNavigateRegister = {

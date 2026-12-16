@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hospitalmanagement.model.LoginRequest
 import com.example.hospitalmanagement.model.Nurse
 import com.example.hospitalmanagement.network.NurseApiService
 import com.example.hospitalmanagement.network.RetrofitClient
@@ -53,12 +54,36 @@ class NurseViewModel(
 
     //POST /nurse/login -> #18
     fun login(user: String, password: String) {
-        // TODO
+        viewModelScope.launch {
+            lastError = null
+            try {
+                //manda el user y el password al backend y recibe la nurse
+                val response = api.login(LoginRequest(user = user.trim(), password = password))
+                Log.d("NurseViewModel", "LOGIN OK: $response")
+                //guarda la enfermera que ha iniciado sesión en el viewmodel como pide el ejercicio
+                loggedNurse = response
+            } catch (e: HttpException) {
+                //por si el usuario o la contraseña estan mal
+                Log.d("NurseViewModel", "LOGIN HTTP ERROR ${e.code()}: ${e.message}", e)
+                loggedNurse = null
+                lastError = if (e.code() == 401) {
+                    "Usuario o contraseña incorrectos"
+                } else {
+                    "Error ${e.code()}: ${e.message()}"
+                }
+            } catch (e: Exception) {
+                //por si no hay inernet o el servidor estuviese apagado entonces saldria este error
+                Log.d("NurseViewModel", "LOGIN ERROR ${e.message}", e)
+                loggedNurse = null
+                lastError = "${e::class.simpleName}: ${e.message}"
+            }
+        }
     }
 
     //cerrar sesion -> #22 / #23
     fun logout() {
-        // TODO
+        loggedNurse = null
+        lastError = null
     }
 
     //GET /nurse/name/{name} -> #21
