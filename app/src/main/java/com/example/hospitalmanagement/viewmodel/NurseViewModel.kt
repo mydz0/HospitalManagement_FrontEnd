@@ -175,9 +175,51 @@ class NurseViewModel(
         searchUiState = null
     }
 
-    //POST /nurse/create -> #19
-    fun createNurse(nurse: Nurse) {
-        // TODO
+    // Estado del registro
+    var isRegistering by mutableStateOf(false)
+        private set
+
+    var registerError: String? by mutableStateOf(null)
+        private set
+
+    // POST /nurse/create -> #19
+    fun createNurse(nurse: Nurse, onSuccess: () -> Unit) {
+
+        viewModelScope.launch {
+
+            isRegistering = true
+            registerError = null
+
+            try {
+
+                val response = api.create(nurse)
+
+                Log.d("NurseViewModel", "REGISTRO CORRECTO: $response")
+
+                onSuccess()
+
+            } catch (e: HttpException) {
+
+                Log.d("NurseViewModel", "REGISTRO HTTP ERROR ${e.code()}", e)
+
+                registerError = if (e.code() == 400) {
+                    "Este usuario ya está registrado. Prueba con otro."
+                } else {
+                    "Error del servidor: ${e.code()}"
+                }
+
+            } catch (e: Exception) {
+
+                Log.d("NurseViewModel", "REGISTRO ERROR ${e.message}", e)
+
+                registerError = "No se ha podido conectar con el servidor."
+
+            } finally {
+
+                isRegistering = false
+
+            }
+        }
     }
 
     //PUT /nurse/{id} -> #22

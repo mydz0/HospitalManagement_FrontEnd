@@ -95,8 +95,12 @@ fun AppNavigation() {
                     navController.popBackStack()
                 },
                 onRegister = { enfermero ->
-                    // Aquí conectaremos el registro con el Back-End.
-                }
+                    nurseViewModel.createNurse(enfermero) {
+                        navController.popBackStack()
+                    }
+                },
+                errorMessage = nurseViewModel.registerError,
+                isRegistering = nurseViewModel.isRegistering
             )
         }
 
