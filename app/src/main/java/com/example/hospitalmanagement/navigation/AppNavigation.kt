@@ -15,6 +15,7 @@ import com.example.hospitalmanagement.ui.LoginScreen
 import com.example.hospitalmanagement.ui.SearchScreen
 import com.example.hospitalmanagement.ui.RegisterScreen
 import com.example.hospitalmanagement.viewmodel.NurseViewModel
+import com.example.hospitalmanagement.ui.ProfileScreen
 
 //las rutas de cada pantalla
 object Rutas {
@@ -23,6 +24,8 @@ object Rutas {
     const val LISTAR = "listar"
     const val BUSCAR = "buscar"
     const val REGISTER = "register"
+
+    const val PROFILE = "profile"
 }
 
 //Home <-> Login, Home <-> Listar, Home <-> Buscar
@@ -42,6 +45,14 @@ fun AppNavigation() {
         composable(Rutas.HOME) {
             HomeScreen(
                 enfermeroLogueado = enfermeroLogueado?.name,
+                //para que se pueda ver la imagen del icono pequeñp
+                profileImage = enfermeroLogueado?.profileImage,
+                onOpenProfileScreen = {
+                    //limpio mensajes viejos antes de abrir el perfil
+                    nurseViewModel.clearProfileMessage()
+                    navController.navigate(Rutas.PROFILE)
+                },
+
                 onLogout = {
                     nurseViewModel.logout()
                 },
@@ -88,5 +99,23 @@ fun AppNavigation() {
                 }
             )
         }
+
+        composable(Rutas.PROFILE) {
+            ProfileScreen(
+                nurse = enfermeroLogueado,
+                statusMessage = nurseViewModel.profileMessage,
+                isError = nurseViewModel.profileIsError,
+                onUpdateNurse = { nurseActualizada ->
+                    nurseViewModel.updateNurse(nurseActualizada)
+                },
+                onDeleteNurse = { user ->
+                    nurseViewModel.deleteNurse(user) {
+                        volverHome()
+                    }
+                },
+                onNavigateBack = volverHome
+            )
+        }
+
     }
 }

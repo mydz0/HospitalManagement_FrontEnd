@@ -36,6 +36,13 @@ class NurseViewModel(
     var searchUiState: NurseUiState? by mutableStateOf(null)
         private set
 
+    //mensaje para la pantalla de perfil (exito o error)
+    var profileMessage: String? by mutableStateOf(null)
+        private set
+
+    var profileIsError: Boolean by mutableStateOf(false)
+        private set
+
     //GET /nurse/index -> leer todos los enfermeros
     fun getAllNurses() {
         viewModelScope.launch {
@@ -175,11 +182,61 @@ class NurseViewModel(
 
     //PUT /nurse/{id} -> #22
     fun updateNurse(nurse: Nurse) {
-        // TODO
+        viewModelScope.launch {
+            profileMessage = null
+            profileIsError = false
+            try {
+                //mantenemos profileImage si ya tenia uno
+                val enfermeraConFoto = nurse.copy(
+                    profileImage = nurse.profileImage ?: loggedNurse?.profileImage
+                )
+                val response = api.update(enfermeraConFoto.user, enfermeraConFoto)
+                Log.d("NurseViewModel", "UPDATE OK: $response")
+                loggedNurse = response
+                profileIsError = false
+                profileMessage = "Datos actualizados correctamente"
+            } catch (e: HttpException) {
+                Log.d("NurseViewModel", "UPDATE HTTP ERROR ${e.code()}: ${e.message}", e)
+                profileIsError = true
+                profileMessage = "Error ${e.code()}: no se han podido guardar los cambios"
+            } catch (e: Exception) {
+                Log.d("NurseViewModel", "UPDATE ERROR ${e.message}", e)
+                lastError = "${e::class.simpleName}: ${e.message}"
+                profileIsError = true
+                profileMessage = "No se han podido guardar los cambios"
+            }
+        }
     }
 
     //DELETE /nurse/delete/{id} -> #22
-    fun deleteNurse(user: String) {
-        // TODO
+    fun deleteNurse(user: String, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            profileMessage = null
+            profileIsError = false
+            try {
+                val response = api.delete(user.trim())
+                Log.d("NurseViewModel", "DELETE OK: $response")
+                //al borrar su propia cuenta, cerramos sesion y volvemos al inicio
+                loggedNurse = null
+                lastError = null
+                onDeleted()
+            } catch (e: HttpException) {
+                Log.d("NurseViewModel", "DELETE HTTP ERROR ${e.code()}: ${e.message}", e)
+                profileIsError = true
+                profileMessage = "Error ${e.code()}: no se ha podido eliminar la cuenta"
+            } catch (e: Exception) {
+                Log.d("NurseViewModel", "DELETE ERROR ${e.message}", e)
+                lastError = "${e::class.simpleName}: ${e.message}"
+                profileIsError = true
+                profileMessage = "No se ha podido eliminar la cuenta"
+            }
+        }
+    }
+
+    //Para limpiar los mensajes, una vez te da un error
+    // si vuelves a intentarlo que no siga saliendo
+    fun clearProfileMessage() {
+        profileMessage = null
+        profileIsError = false
     }
 }
