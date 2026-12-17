@@ -56,4 +56,26 @@
     <string name="search_error">No se puede conectar con el servidor</string>
     <string name="nurse_icon_desc">Icono de enfermero</string>
     <string name="nurse_user_text">Usuario: %1$s</string>
+
+    <!-- Pantalla Perfil enfermera (#22) -->
+    <string name="home_profile_open">Ver y editar mi perfil</string>
+    <string name="profile_title">Mi Perfil</string>
+    <string name="profile_subtitle">Consulta, actualiza o elimina tu cuenta</string>
+    <string name="profile_user_label">Usuario (ID)</string>
+    <string name="profile_name_label">Nombre</string>
+    <string name="profile_password_label">Contraseña</string>
+    <string name="profile_save_button">Guardar cambios</string>
+    <string name="profile_delete_button">Eliminar cuenta</string>
+    <string name="profile_delete_confirm_title">¿Eliminar cuenta?</string>
+    <string name="profile_delete_confirm_msg">Esta acción no se puede deshacer y cerrará tu sesión.</string>
+    <string name="profile_delete_confirm_yes">Sí, eliminar</string>
+    <string name="profile_delete_confirm_no">Cancelar</string>
+    <string name="profile_updated_msg">Datos actualizados correctamente</string>
+    <string name="profile_update_error">No se han podido guardar los cambios</string>
+    <string name="profile_delete_error">No se ha podido eliminar la cuenta</string>
+    <string name="profile_not_logged">No hay ninguna enfermera con sesión iniciada</string>
+    //para la imagen
+    <string name="profile_image_label">URL de foto de perfil (opcional)</string>
+    <string name="profile_image_preview_desc">Vista previa de la foto de perfil</string>
+
 </resources>
