@@ -1,3 +1,4 @@
+
 package com.example.hospitalmanagement.ui
 
 import androidx.compose.foundation.background
@@ -20,7 +21,9 @@ import com.example.hospitalmanagement.model.Nurse
 @Composable
 fun RegisterScreen(
     onNavigateBack: () -> Unit = {},
-    onRegister: (Nurse) -> Unit = {}
+    onRegister: (Nurse) -> Unit = {},
+    errorMessage: String? = null,
+    isRegistering: Boolean = false
 ) {
     var nombre by remember { mutableStateOf("") }
     var usuario by remember { mutableStateOf("") }
@@ -94,11 +97,13 @@ fun RegisterScreen(
         )
 
         // Mensaje de error
-        if (mensajeEstado.isNotEmpty()) {
+        val mensaje = errorMessage ?: mensajeEstado
+
+        if (mensaje.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = mensajeEstado,
+                text = mensaje,
                 color = colorError,
                 fontSize = 14.sp
             )
@@ -123,12 +128,21 @@ fun RegisterScreen(
                     onRegister(enfermero)
                 }
             },
+            enabled = !isRegistering,
             colors = ButtonDefaults.buttonColors(
                 containerColor = colorPrincipal
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Registrarse")
+            if (isRegistering) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Registrarse")
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
