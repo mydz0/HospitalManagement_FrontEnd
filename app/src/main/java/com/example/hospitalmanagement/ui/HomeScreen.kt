@@ -40,6 +40,7 @@
     )
 
     val homeOptions = listOf(
+        HomeOption("register", R.string.home_option_register, Icons.Default.PersonAdd),
         HomeOption("login", R.string.home_option_login, Icons.Default.AccountCircle),
         HomeOption("listar_enfermeros", R.string.home_option_list, Icons.AutoMirrored.Filled.List),
         HomeOption("buscar_enfermeras", R.string.home_option_search, Icons.Default.Search),
@@ -93,6 +94,19 @@
                     fontSize = 16.sp,
                     color = colorResource(R.color.enf_subtitle)
                 )
+
+                //aviso de que primero hay que hacer login
+                if (enfermeroLogueado == null) {
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.home_need_login),
+                        fontSize = 14.sp,
+                        color = colorResource(R.color.medical_primary)
+                    )
+
+                }
 
                 if (mostrarPerfil) {
                     Spacer(Modifier.height(16.dp))
@@ -148,25 +162,29 @@
 
                 Spacer(Modifier.height(32.dp))
 
-                // Botones de la Home, 3 por fila
-                homeOptions.chunked(3).forEach { row ->
+                // Botones de la Home, 2 por fila
+                homeOptions.chunked(2).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         row.forEach { option ->
-                            //una vez logueado no se puede volver a hacer login
-                            val yaLogueado = option.id == "login" && enfermeroLogueado != null
+                            //listar y buscar solo se pueden usar despues de hacer login
+                            val necesitaLogin = (option.id == "listar_enfermeros" || option.id == "buscar_enfermeras") && enfermeroLogueado == null
+
+                            //si ya he entrado no tiene sentido registrarse ni hacer login otra vez
+                            val yaLogueado = (option.id == "login" || option.id == "register") && enfermeroLogueado != null
+
                             HomeTile(
                                 option = option,
-                                titulo = if (yaLogueado) R.string.home_option_logged else option.title,
-                                activo = !yaLogueado,
+                                titulo = if (yaLogueado && option.id == "login") R.string.home_option_logged else option.title,
+                                activo = !yaLogueado && !necesitaLogin,
                                 onClick = { onOptionClick(option) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
                         // Rellena huecos si la última fila no está completa
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                     Spacer(Modifier.height(20.dp))
                 }
