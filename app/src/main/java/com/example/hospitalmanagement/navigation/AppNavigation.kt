@@ -1,6 +1,7 @@
 package com.example.hospitalmanagement.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,7 +29,7 @@ object Rutas {
     const val PROFILE = "profile"
 }
 
-//Home <-> Login, Home <-> Listar, Home <-> Buscar
+//Home -> Registro -> Login -> Buscar / Listar
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
@@ -59,6 +60,7 @@ fun AppNavigation() {
                 onOptionClick = { option ->
                     when (option.id) {
                         //solo se puede ir al login si todavia no hay nadie logueado
+                        "register" -> if (enfermeroLogueado == null) navController.navigate(Rutas.REGISTER)
                         "login" -> if (enfermeroLogueado == null) navController.navigate(Rutas.LOGIN)
                         "listar_enfermeros" -> navController.navigate(Rutas.LISTAR)
                         "buscar_enfermeras" -> navController.navigate(Rutas.BUSCAR)
@@ -83,11 +85,29 @@ fun AppNavigation() {
         }
 
         composable(Rutas.LISTAR) {
-            ListNursesScreen(onNavigateBack = volverHome)
+
+            //si no hay nadie logueado lo mando al login
+            if (enfermeroLogueado == null) {
+                LaunchedEffect(Unit) {
+                    navController.navigate(Rutas.LOGIN) { popUpTo(Rutas.HOME) }
+                }
+            } else {
+                ListNursesScreen(onNavigateBack = volverHome)
+            }
+
         }
 
         composable(Rutas.BUSCAR) {
-            SearchScreen(onNavigateBack = volverHome)
+
+            //lo mismo que en listar
+            if (enfermeroLogueado == null) {
+                LaunchedEffect(Unit) {
+                    navController.navigate(Rutas.LOGIN) { popUpTo(Rutas.HOME) }
+                }
+            } else {
+                SearchScreen(onNavigateBack = volverHome)
+            }
+
         }
         composable(Rutas.REGISTER) {
             RegisterScreen(
@@ -96,7 +116,12 @@ fun AppNavigation() {
                 },
                 onRegister = { enfermero ->
                     nurseViewModel.createNurse(enfermero) {
-                        navController.popBackStack()
+
+                        //despues de registrarse va directo al login
+                        navController.navigate(Rutas.LOGIN) {
+                            popUpTo(Rutas.HOME)
+                        }
+
                     }
                 },
                 errorMessage = nurseViewModel.registerError,

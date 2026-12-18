@@ -18,6 +18,8 @@
     <string name="home_greeting">Hola, %1$s</string>
     <string name="home_profile_logged">Has iniciado sesión como %1$s.</string>
     <string name="home_logout">Cerrar sesión</string>
+    <string name="home_option_register">Registrarse</string>
+    <string name="home_need_login">Inicia sesión para buscar o listar enfermeros.</string>
 
     <!-- Pantalla Login -->
     <string name="login_title">Iniciar Sesión</string>
